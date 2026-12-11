@@ -15,7 +15,7 @@ export default function Footer({ reducedMotion }) {
           <div>
             <div className="footer__logo-frame">
               <img
-                src="/logo.png"
+                src="logo.png"
                 alt="The Odia Photographer"
                 className="footer__logo-img"
               />

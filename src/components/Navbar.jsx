@@ -42,7 +42,7 @@ export default function Navbar() {
         <a href="#hero" className="navbar__brand" aria-label="The Odia Photographer Home">
           <span className="navbar__logo-frame">
             <img
-              src="/logo.png"
+              src="logo.png"
               alt="The Odia Photographer"
               className="navbar__logo-img"
             />

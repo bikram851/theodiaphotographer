@@ -44,7 +44,16 @@ export default function InstagramSection({ reducedMotion }) {
       <div className="editorial-container">
         <div className="instagram__header">
           <div>
-            <span className="eyebrow">Follow Our Journey · {INSTAGRAM_PROFILE.handle}</span>
+            <a
+              href={INSTAGRAM_PROFILE.url}
+              target="_blank"
+              rel="noreferrer noopener"
+              className="eyebrow"
+              style={{ display: 'inline-flex', alignItems: 'center', gap: '0.55rem' }}
+            >
+              <InstagramIcon size={15} />
+              <span>Follow Our Journey · {INSTAGRAM_PROFILE.handle}</span>
+            </a>
             <h2 className="editorial-heading instagram__title">
               Stories Beyond <em>the Frame.</em>
             </h2>

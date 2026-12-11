@@ -16,7 +16,7 @@ export const PORTFOLIO_ITEMS = [
     year: '2026',
     camera: 'Shot by The ODIA GRAPHER',
     size: 'tall',
-    src: '/photos/temple-mist.jpg',
+    src: 'photos/temple-mist.jpg',
     caption:
       'A carved stone temple dome and crimson flag in sharp silhouette while the towering main shikhara looms softly through dense winter fog.',
   },
@@ -28,7 +28,7 @@ export const PORTFOLIO_ITEMS = [
     year: '2026',
     camera: 'Shot by The ODIA GRAPHER',
     size: 'portrait',
-    src: '/photos/konark-spire.jpg',
+    src: 'photos/konark-spire.jpg',
     caption:
       'The 13th-century stepped stone shikhara of the UNESCO World Heritage Sun Temple framed naturally between sunlit tropical foliage.',
   },
@@ -40,7 +40,7 @@ export const PORTFOLIO_ITEMS = [
     year: '2026',
     camera: 'Shot by The ODIA GRAPHER',
     size: 'tall',
-    src: '/photos/festival-medha.jpg',
+    src: 'photos/festival-medha.jpg',
     caption:
       'Illuminated silver-filigree Medhas and sacred deities gliding through an ocean of devotees during Odisha’s grand nocturnal celebrations.',
   },
@@ -52,7 +52,7 @@ export const PORTFOLIO_ITEMS = [
     year: '2026',
     camera: 'Shot by The ODIA GRAPHER',
     size: 'portrait',
-    src: '/photos/footbridge-rain.jpg',
+    src: 'photos/footbridge-rain.jpg',
     caption:
       'Bold one-point symmetry inside a rain-slicked yellow steel pedestrian bridge, with wet metal reflecting a lone figure in red.',
   },
@@ -64,7 +64,7 @@ export const PORTFOLIO_ITEMS = [
     year: '2026',
     camera: 'Shot by The ODIA GRAPHER',
     size: 'portrait',
-    src: '/photos/white-tiger.jpg',
+    src: 'photos/white-tiger.jpg',
     caption:
       'An intimate, piercing close-up portrait of a royal white tiger emerging silently from emerald-tinted waters.',
   },
@@ -76,7 +76,7 @@ export const PORTFOLIO_ITEMS = [
     year: '2026',
     camera: 'Shot by The ODIA GRAPHER',
     size: 'portrait',
-    src: '/photos/kingfisher.jpg',
+    src: 'photos/kingfisher.jpg',
     caption:
       'A crisp telephoto study of a chestnut-and-cobalt kingfisher perched gracefully amidst weathered branches.',
   },
@@ -88,7 +88,7 @@ export const PORTFOLIO_ITEMS = [
     year: '2026',
     camera: 'Shot by The ODIA GRAPHER',
     size: 'landscape',
-    src: '/photos/wetland-ducks.jpg',
+    src: 'photos/wetland-ducks.jpg',
     caption:
       'Four golden-brown whistling ducks gliding peacefully in formation across rippled cerulean waters.',
   },
@@ -100,7 +100,7 @@ export const PORTFOLIO_ITEMS = [
     year: '2026',
     camera: 'Shot by The ODIA GRAPHER',
     size: 'portrait',
-    src: '/photos/forest-trail.jpg',
+    src: 'photos/forest-trail.jpg',
     caption:
       'A tranquil red-laterite woodland path carpeted in fallen leaves, flanked by tall sal trees disappearing into morning mist.',
   },
@@ -112,7 +112,7 @@ export const PORTFOLIO_ITEMS = [
     year: '2026',
     camera: 'Shot by The ODIA GRAPHER',
     size: 'landscape',
-    src: '/photos/flight-clouds.jpg',
+    src: 'photos/flight-clouds.jpg',
     caption:
       'An ascending jet silhouetted against towering sunlit cumulus clouds above lush green Odia treetops and palms.',
   },
