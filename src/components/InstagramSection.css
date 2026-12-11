@@ -1,0 +1,128 @@
+.instagram {
+  padding-block: var(--section-pad);
+  background-color: var(--bg-cream);
+}
+
+.instagram__header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 1.5rem;
+  margin-bottom: clamp(2rem, 4vw, 3.25rem);
+}
+
+.instagram__title {
+  font-size: clamp(2.2rem, 4.4vw, 3.8rem);
+  margin: 0.75rem 0 0.5rem;
+}
+
+.instagram__subtitle {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 0.98rem;
+}
+
+.instagram__cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.85rem 1.65rem;
+  border-radius: 999px;
+  background-color: var(--text-primary);
+  color: var(--bg-ivory);
+  font-size: 0.74rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  font-weight: 500;
+  transition: background-color 0.35s var(--ease-editorial), color 0.35s var(--ease-editorial);
+}
+
+.instagram__cta:hover {
+  background-color: var(--accent-fiery);
+  box-shadow: 0 10px 26px var(--accent-fiery-glow);
+  color: #ffffff;
+}
+
+/* Mobile: touch-friendly horizontal gallery; Desktop: 6-column editorial grid */
+.instagram__grid {
+  display: flex;
+  gap: 1rem;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  padding-bottom: 0.5rem;
+}
+
+.instagram__grid::-webkit-scrollbar {
+  display: none;
+}
+
+.instagram__item {
+  flex: 0 0 72%;
+  scroll-snap-align: start;
+  aspect-ratio: 4 / 5;
+  position: relative;
+  overflow: hidden;
+  border-radius: 12px;
+  background-color: var(--bg-ivory);
+  border: var(--glass-border);
+}
+
+@media (min-width: 640px) {
+  .instagram__item {
+    flex: 0 0 42%;
+  }
+}
+
+@media (min-width: 960px) {
+  .instagram__grid {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 1.15rem;
+    overflow: visible;
+  }
+
+  .instagram__item {
+    flex: initial;
+  }
+}
+
+.instagram__item img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.75s var(--ease-editorial);
+}
+
+.instagram__overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(15, 14, 13, 0.48);
+  color: var(--text-on-dark);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+  padding: 1rem;
+  text-align: center;
+}
+
+.instagram__item:hover img {
+  transform: scale(1.06);
+}
+
+.instagram__item:hover .instagram__overlay,
+.instagram__item:focus-visible .instagram__overlay {
+  opacity: 1;
+}
+
+.instagram__overlay-text {
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
