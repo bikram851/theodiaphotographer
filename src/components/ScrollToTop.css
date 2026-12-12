@@ -1,8 +1,192 @@
-.scroll-top {
+.floating-dock {
   position: fixed;
-  right: clamp(1rem, 3vw, 2.25rem);
-  bottom: clamp(1.15rem, 3.5vw, 2.25rem);
+  right: clamp(0.9rem, 3vw, 2.25rem);
+  bottom: clamp(1rem, 3.5vw, 2.25rem);
   z-index: 55;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.75rem;
+}
+
+.floating-dock__controls {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.insights-pill {
+  height: 44px;
+  padding: 0 0.95rem;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  cursor: pointer;
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 0.72rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  background: rgba(255, 255, 255, 0.56);
+  backdrop-filter: blur(28px) saturate(180%);
+  -webkit-backdrop-filter: blur(28px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.65);
+  box-shadow:
+    0 10px 28px rgba(0, 0, 0, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  transition: transform 0.3s ease, border-color 0.3s ease, background-color 0.3s ease;
+}
+
+.insights-pill:hover {
+  transform: translateY(-2px);
+  border-color: rgba(217, 83, 47, 0.5);
+  background: rgba(255, 255, 255, 0.76);
+}
+
+.insights-pill__dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--accent-fiery);
+  box-shadow: 0 0 8px var(--accent-fiery-glow);
+}
+
+/* Expandable Apple Liquid Glass Analytics Card */
+.insights-card {
+  width: min(320px, calc(100vw - 2rem));
+  padding: 1.15rem 1.25rem;
+  border-radius: 20px;
+  color: var(--text-primary);
+  background: rgba(250, 248, 245, 0.78);
+  backdrop-filter: blur(34px) saturate(190%);
+  -webkit-backdrop-filter: blur(34px) saturate(190%);
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  box-shadow:
+    0 22px 54px rgba(0, 0, 0, 0.18),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+.insights-card__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 0.75rem;
+  margin-bottom: 0.85rem;
+  border-bottom: 1px solid rgba(17, 24, 39, 0.08);
+}
+
+.insights-card__title {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--accent-fiery);
+}
+
+.insights-card__close {
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  border: 1px solid rgba(17, 24, 39, 0.1);
+  background: rgba(255, 255, 255, 0.7);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.insights-card__grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.65rem;
+  margin-bottom: 0.9rem;
+}
+
+.insights-stat {
+  padding: 0.65rem 0.75rem;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.62);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+}
+
+.insights-stat__label {
+  font-size: 0.62rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 0.2rem;
+}
+
+.insights-stat__value {
+  font-size: 1.05rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-primary);
+}
+
+.insights-stat__value--fiery {
+  color: var(--accent-fiery);
+}
+
+.insights-sections {
+  margin-bottom: 0.85rem;
+}
+
+.insights-sections__label {
+  font-size: 0.64rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 0.45rem;
+}
+
+.insights-sections__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.insights-chip {
+  padding: 0.22rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.66rem;
+  background: rgba(17, 24, 39, 0.06);
+  color: var(--text-muted);
+}
+
+.insights-chip--seen {
+  background: var(--accent-fiery-soft);
+  color: var(--accent-fiery);
+  font-weight: 600;
+}
+
+.insights-card__foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.68rem;
+  color: var(--text-muted);
+  padding-top: 0.65rem;
+  border-top: 1px solid rgba(17, 24, 39, 0.08);
+}
+
+.insights-card__reset {
+  border: 0;
+  background: transparent;
+  color: var(--accent-fiery);
+  font-size: 0.68rem;
+  font-weight: 500;
+  cursor: pointer;
+  padding: 0;
+}
+
+/* Circular Scroll-to-Top Arrow Button */
+.scroll-top {
+  position: relative;
   width: 56px;
   height: 56px;
   padding: 0;
@@ -74,7 +258,7 @@
 
 .scroll-top:hover {
   transform: translateY(-3px);
-  background: rgba(255, 77, 28, 0.88);
+  background: rgba(217, 83, 47, 0.92);
   border-color: rgba(255, 255, 255, 0.55);
   box-shadow:
     0 14px 32px var(--accent-fiery-glow),
