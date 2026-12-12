@@ -3,7 +3,7 @@ import { Activity } from 'lucide-react';
 import { formatDuration } from '../hooks/useVisitorAnalytics';
 import './Footer.css';
 
-export default function Footer({ reducedMotion, analytics }) {
+export default function Footer({ reducedMotion, analytics, onOpenInsights }) {
   const {
     scrollPercent = 0,
     maxScrollSession = 0,
@@ -106,6 +106,20 @@ export default function Footer({ reducedMotion, analytics }) {
             </span>
             <div className="footer__insights-meta">
               <span>{deviceInfo}</span>
+              {onOpenInsights && (
+                <button
+                  type="button"
+                  className="footer__insights-reset"
+                  style={{
+                    backgroundColor: 'var(--accent-fiery)',
+                    borderColor: 'var(--accent-fiery)',
+                    fontWeight: 600,
+                  }}
+                  onClick={onOpenInsights}
+                >
+                  Open Full Insights
+                </button>
+              )}
               {resetAnalytics && (
                 <button
                   type="button"

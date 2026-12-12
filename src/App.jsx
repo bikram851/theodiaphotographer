@@ -1,4 +1,5 @@
-import { MotionConfig } from 'framer-motion';
+import { useState } from 'react';
+import { AnimatePresence, MotionConfig } from 'framer-motion';
 import { useReducedMotion } from './hooks/useReducedMotion';
 import { useLenis } from './hooks/useLenis';
 import { useVisitorAnalytics } from './hooks/useVisitorAnalytics';
@@ -12,11 +13,13 @@ import InstagramSection from './components/InstagramSection';
 import ContactSection from './components/ContactSection';
 import Footer from './components/Footer';
 import ScrollToTop from './components/ScrollToTop';
+import InsightsDialog from './components/InsightsDialog';
 
 export default function App() {
   const reducedMotion = useReducedMotion();
   useLenis(reducedMotion);
   const analytics = useVisitorAnalytics();
+  const [insightsOpen, setInsightsOpen] = useState(false);
 
   return (
     <MotionConfig reducedMotion="user">
@@ -31,8 +34,25 @@ export default function App() {
         <InstagramSection reducedMotion={reducedMotion} />
         <ContactSection reducedMotion={reducedMotion} />
       </main>
-      <Footer reducedMotion={reducedMotion} analytics={analytics} />
-      <ScrollToTop reducedMotion={reducedMotion} analytics={analytics} />
+      <Footer
+        reducedMotion={reducedMotion}
+        analytics={analytics}
+        onOpenInsights={() => setInsightsOpen(true)}
+      />
+      <ScrollToTop
+        reducedMotion={reducedMotion}
+        analytics={analytics}
+        onOpenInsights={() => setInsightsOpen(true)}
+      />
+      <AnimatePresence>
+        {insightsOpen && (
+          <InsightsDialog
+            analytics={analytics}
+            onClose={() => setInsightsOpen(false)}
+            reducedMotion={reducedMotion}
+          />
+        )}
+      </AnimatePresence>
     </MotionConfig>
   );
 }

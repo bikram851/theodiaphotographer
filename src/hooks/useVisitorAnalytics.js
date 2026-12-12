@@ -1,7 +1,7 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
-const STORAGE_KEY = 'odia_grapher_visitor_stats_v1';
-const SESSION_KEY = 'odia_grapher_session_counted';
+const STORAGE_KEY = 'odia_grapher_visitor_stats_v2';
+const SESSION_KEY = 'odia_grapher_session_id';
 
 const TRACKED_SECTIONS = [
   { id: 'hero', label: 'Hero' },
@@ -13,34 +13,44 @@ const TRACKED_SECTIONS = [
   { id: 'contact', label: 'Contact' },
 ];
 
-function loadStoredStats() {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return { visits: 0, totalSeconds: 0, allTimeMaxScroll: 0 };
-    const parsed = JSON.parse(raw);
-    return {
-      visits: Number(parsed.visits) || 0,
-      totalSeconds: Number(parsed.totalSeconds) || 0,
-      allTimeMaxScroll: Number(parsed.allTimeMaxScroll) || 0,
-    };
-  } catch {
-    return { visits: 0, totalSeconds: 0, allTimeMaxScroll: 0 };
-  }
-}
-
-function saveStoredStats(stats) {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(stats));
-  } catch {
-    // Ignore storage quota / privacy mode errors
-  }
-}
-
 function getDeviceInfo() {
   if (typeof window === 'undefined') return 'Desktop';
   const w = window.innerWidth;
   const kind = w < 640 ? 'Mobile' : w < 1024 ? 'Tablet' : 'Desktop';
   return `${kind} · ${w}×${window.innerHeight}`;
+}
+
+function getSourceInfo() {
+  if (typeof document === 'undefined' || !document.referrer) return 'Direct';
+  try {
+    return new URL(document.referrer).hostname || 'Direct';
+  } catch {
+    return 'Direct';
+  }
+}
+
+function loadStored() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return { visits: 0, totalSeconds: 0, allTimeMaxScroll: 0, visitHistory: [] };
+    const parsed = JSON.parse(raw);
+    return {
+      visits: Number(parsed.visits) || 0,
+      totalSeconds: Number(parsed.totalSeconds) || 0,
+      allTimeMaxScroll: Number(parsed.allTimeMaxScroll) || 0,
+      visitHistory: Array.isArray(parsed.visitHistory) ? parsed.visitHistory : [],
+    };
+  } catch {
+    return { visits: 0, totalSeconds: 0, allTimeMaxScroll: 0, visitHistory: [] };
+  }
+}
+
+function saveStored(data) {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+  } catch {
+    // Ignore storage quota or privacy-mode errors
+  }
 }
 
 export function formatDuration(totalSec) {
@@ -49,35 +59,95 @@ export function formatDuration(totalSec) {
   return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
 }
 
+export function formatTimestamp(iso) {
+  try {
+    return new Date(iso).toLocaleString(undefined, {
+      month: 'short',
+      day: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+    });
+  } catch {
+    return iso;
+  }
+}
+
 export function useVisitorAnalytics() {
   const [scrollPercent, setScrollPercent] = useState(0);
   const [maxScrollSession, setMaxScrollSession] = useState(0);
   const [sessionSeconds, setSessionSeconds] = useState(0);
-  const [stored, setStored] = useState(() => loadStoredStats());
+  const [stored, setStored] = useState(() => loadStored());
   const [viewedSections, setViewedSections] = useState(['hero']);
   const [deviceInfo, setDeviceInfo] = useState(() => getDeviceInfo());
+  const [activityLog, setActivityLog] = useState(() => [
+    {
+      id: `act-${Date.now()}`,
+      time: new Date().toISOString(),
+      type: 'visit',
+      detail: `Started visit (${getDeviceInfo()} · ${getSourceInfo()})`,
+    },
+  ]);
 
-  // Count visit once per browser session
+  const currentVisitIdRef = useRef(null);
+  const recordedMilestonesRef = useRef(new Set());
+  const recordedSectionsRef = useRef(new Set(['hero']));
+
+  const pushActivity = useCallback((type, detail) => {
+    setActivityLog((prev) => [
+      { id: `act-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`, time: new Date().toISOString(), type, detail },
+      ...prev.slice(0, 49),
+    ]);
+  }, []);
+
+  // Initialize or resume current session's visit record
   useEffect(() => {
-    const alreadyCounted = sessionStorage.getItem(SESSION_KEY);
-    if (!alreadyCounted) {
-      sessionStorage.setItem(SESSION_KEY, '1');
+    let visitId = sessionStorage.getItem(SESSION_KEY);
+    if (!visitId) {
+      visitId = `visit-${Date.now()}`;
+      sessionStorage.setItem(SESSION_KEY, visitId);
+      currentVisitIdRef.current = visitId;
+
       setStored((prev) => {
-        const next = { ...prev, visits: prev.visits + 1 };
-        saveStoredStats(next);
+        const nextVisitNumber = prev.visits + 1;
+        const newRecord = {
+          id: visitId,
+          visitNumber: nextVisitNumber,
+          startedAt: new Date().toISOString(),
+          durationSeconds: 0,
+          maxScroll: 0,
+          sections: ['hero'],
+          device: getDeviceInfo(),
+          source: getSourceInfo(),
+        };
+        const next = {
+          ...prev,
+          visits: nextVisitNumber,
+          visitHistory: [newRecord, ...prev.visitHistory].slice(0, 50),
+        };
+        saveStored(next);
         return next;
       });
+    } else {
+      currentVisitIdRef.current = visitId;
     }
   }, []);
 
-  // Track active visit duration (pauses when tab is hidden)
+  // Tick active session duration (pauses when tab is hidden)
   useEffect(() => {
     const interval = setInterval(() => {
       if (document.hidden) return;
       setSessionSeconds((s) => s + 1);
       setStored((prev) => {
-        const next = { ...prev, totalSeconds: prev.totalSeconds + 1 };
-        saveStoredStats(next);
+        const vid = currentVisitIdRef.current;
+        const nextHistory = prev.visitHistory.map((item) =>
+          item.id === vid ? { ...item, durationSeconds: (item.durationSeconds || 0) + 1 } : item
+        );
+        const next = {
+          ...prev,
+          totalSeconds: prev.totalSeconds + 1,
+          visitHistory: nextHistory,
+        };
+        saveStored(next);
         return next;
       });
     }, 1000);
@@ -85,7 +155,7 @@ export function useVisitorAnalytics() {
     return () => clearInterval(interval);
   }, []);
 
-  // Track scroll percentage and max scroll depth
+  // Track scroll percentage, max scroll, and 25/50/75/100 milestones
   useEffect(() => {
     const onScroll = () => {
       const scrollTop = window.scrollY;
@@ -94,14 +164,31 @@ export function useVisitorAnalytics() {
       const pct = Math.round(ratio * 100);
 
       setScrollPercent(pct);
+
+      [25, 50, 75, 100].forEach((m) => {
+        if (pct >= m && !recordedMilestonesRef.current.has(m)) {
+          recordedMilestonesRef.current.add(m);
+          pushActivity('scroll', `Scrolled to ${m}% depth`);
+        }
+      });
+
       setMaxScrollSession((prevMax) => {
         const nextMax = Math.max(prevMax, pct);
-        setStored((prevStored) => {
-          if (nextMax <= prevStored.allTimeMaxScroll) return prevStored;
-          const updated = { ...prevStored, allTimeMaxScroll: nextMax };
-          saveStoredStats(updated);
-          return updated;
-        });
+        if (nextMax > prevMax) {
+          setStored((prevStored) => {
+            const vid = currentVisitIdRef.current;
+            const nextHistory = prevStored.visitHistory.map((item) =>
+              item.id === vid ? { ...item, maxScroll: Math.max(item.maxScroll || 0, nextMax) } : item
+            );
+            const updated = {
+              ...prevStored,
+              allTimeMaxScroll: Math.max(prevStored.allTimeMaxScroll, nextMax),
+              visitHistory: nextHistory,
+            };
+            saveStored(updated);
+            return updated;
+          });
+        }
         return nextMax;
       });
     };
@@ -115,7 +202,7 @@ export function useVisitorAnalytics() {
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', onResize);
     };
-  }, []);
+  }, [pushActivity]);
 
   // Track sections explored via IntersectionObserver
   useEffect(() => {
@@ -125,9 +212,30 @@ export function useVisitorAnalytics() {
       (entries) => {
         entries.forEach((entry) => {
           if (entry.isIntersecting && entry.target.id) {
-            setViewedSections((prev) =>
-              prev.includes(entry.target.id) ? prev : [...prev, entry.target.id]
-            );
+            const secId = entry.target.id;
+            const secObj = TRACKED_SECTIONS.find((s) => s.id === secId);
+
+            if (!recordedSectionsRef.current.has(secId)) {
+              recordedSectionsRef.current.add(secId);
+              if (secObj) {
+                pushActivity('section', `Explored ${secObj.label} section`);
+              }
+            }
+
+            setViewedSections((prev) => (prev.includes(secId) ? prev : [...prev, secId]));
+
+            setStored((prevStored) => {
+              const vid = currentVisitIdRef.current;
+              const nextHistory = prevStored.visitHistory.map((item) => {
+                if (item.id !== vid) return item;
+                const existing = Array.isArray(item.sections) ? item.sections : [];
+                if (existing.includes(secId)) return item;
+                return { ...item, sections: [...existing, secId] };
+              });
+              const updated = { ...prevStored, visitHistory: nextHistory };
+              saveStored(updated);
+              return updated;
+            });
           }
         });
       },
@@ -140,13 +248,30 @@ export function useVisitorAnalytics() {
     });
 
     return () => observer.disconnect();
-  }, []);
+  }, [pushActivity]);
 
   const resetAnalytics = useCallback(() => {
-    const fresh = { visits: 1, totalSeconds: sessionSeconds, allTimeMaxScroll: maxScrollSession };
+    const vid = currentVisitIdRef.current || `visit-${Date.now()}`;
+    const currentRecord = {
+      id: vid,
+      visitNumber: 1,
+      startedAt: new Date().toISOString(),
+      durationSeconds: sessionSeconds,
+      maxScroll: maxScrollSession,
+      sections: viewedSections,
+      device: getDeviceInfo(),
+      source: getSourceInfo(),
+    };
+    const fresh = {
+      visits: 1,
+      totalSeconds: sessionSeconds,
+      allTimeMaxScroll: maxScrollSession,
+      visitHistory: [currentRecord],
+    };
     setStored(fresh);
-    saveStoredStats(fresh);
-  }, [sessionSeconds, maxScrollSession]);
+    saveStored(fresh);
+    pushActivity('reset', 'Cleared previous visit history');
+  }, [sessionSeconds, maxScrollSession, viewedSections, pushActivity]);
 
   return {
     scrollPercent,
@@ -155,6 +280,8 @@ export function useVisitorAnalytics() {
     visits: Math.max(1, stored.visits),
     totalSeconds: stored.totalSeconds,
     allTimeMaxScroll: Math.max(maxScrollSession, stored.allTimeMaxScroll),
+    visitHistory: stored.visitHistory,
+    activityLog,
     viewedSections,
     trackedSections: TRACKED_SECTIONS,
     deviceInfo,
