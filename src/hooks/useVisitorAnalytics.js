@@ -1,4 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import {
+  fetchGlobalVisits,
+  isGlobalSyncEnabled,
+  recordGlobalVisitStart,
+  updateGlobalVisit,
+} from '../services/globalAnalytics';
 
 const STORAGE_KEY = 'odia_grapher_visitor_stats_v2';
 const SESSION_KEY = 'odia_grapher_session_id';
@@ -79,6 +85,8 @@ export function useVisitorAnalytics() {
   const [stored, setStored] = useState(() => loadStored());
   const [viewedSections, setViewedSections] = useState(['hero']);
   const [deviceInfo, setDeviceInfo] = useState(() => getDeviceInfo());
+  const [globalVisits, setGlobalVisits] = useState(null);
+  const [loadingGlobal, setLoadingGlobal] = useState(false);
   const [activityLog, setActivityLog] = useState(() => [
     {
       id: `act-${Date.now()}`,
@@ -91,6 +99,7 @@ export function useVisitorAnalytics() {
   const currentVisitIdRef = useRef(null);
   const recordedMilestonesRef = useRef(new Set());
   const recordedSectionsRef = useRef(new Set(['hero']));
+  const latestMetricsRef = useRef({ durationSeconds: 0, maxScroll: 0, sections: ['hero'] });
 
   const pushActivity = useCallback((type, detail) => {
     setActivityLog((prev) => [
@@ -125,6 +134,7 @@ export function useVisitorAnalytics() {
           visitHistory: [newRecord, ...prev.visitHistory].slice(0, 50),
         };
         saveStored(next);
+        recordGlobalVisitStart(newRecord);
         return next;
       });
     } else {
@@ -136,7 +146,18 @@ export function useVisitorAnalytics() {
   useEffect(() => {
     const interval = setInterval(() => {
       if (document.hidden) return;
-      setSessionSeconds((s) => s + 1);
+      setSessionSeconds((s) => {
+        const nextSec = s + 1;
+        latestMetricsRef.current.durationSeconds = nextSec;
+        if (isGlobalSyncEnabled && nextSec % 10 === 0) {
+          updateGlobalVisit(currentVisitIdRef.current, {
+            duration_seconds: nextSec,
+            max_scroll: latestMetricsRef.current.maxScroll,
+            sections: latestMetricsRef.current.sections,
+          });
+        }
+        return nextSec;
+      });
       setStored((prev) => {
         const vid = currentVisitIdRef.current;
         const nextHistory = prev.visitHistory.map((item) =>
@@ -250,6 +271,34 @@ export function useVisitorAnalytics() {
     return () => observer.disconnect();
   }, [pushActivity]);
 
+  // Flush latest metrics to global database when visitor leaves or switches tab
+  useEffect(() => {
+    if (!isGlobalSyncEnabled) return undefined;
+    const flush = () => {
+      updateGlobalVisit(currentVisitIdRef.current, {
+        duration_seconds: latestMetricsRef.current.durationSeconds,
+        max_scroll: latestMetricsRef.current.maxScroll,
+        sections: latestMetricsRef.current.sections,
+      });
+    };
+    window.addEventListener('pagehide', flush);
+    return () => window.removeEventListener('pagehide', flush);
+  }, []);
+
+  // Keep latestMetricsRef in sync with maxScrollSession and viewedSections
+  useEffect(() => {
+    latestMetricsRef.current.maxScroll = maxScrollSession;
+    latestMetricsRef.current.sections = viewedSections;
+  }, [maxScrollSession, viewedSections]);
+
+  const refreshGlobalVisits = useCallback(async () => {
+    if (!isGlobalSyncEnabled) return;
+    setLoadingGlobal(true);
+    const rows = await fetchGlobalVisits(100);
+    if (rows) setGlobalVisits(rows);
+    setLoadingGlobal(false);
+  }, []);
+
   const resetAnalytics = useCallback(() => {
     const vid = currentVisitIdRef.current || `visit-${Date.now()}`;
     const currentRecord = {
@@ -280,7 +329,11 @@ export function useVisitorAnalytics() {
     visits: Math.max(1, stored.visits),
     totalSeconds: stored.totalSeconds,
     allTimeMaxScroll: Math.max(maxScrollSession, stored.allTimeMaxScroll),
-    visitHistory: stored.visitHistory,
+    visitHistory: globalVisits || stored.visitHistory,
+    localVisitHistory: stored.visitHistory,
+    globalSyncEnabled: isGlobalSyncEnabled,
+    loadingGlobal,
+    refreshGlobalVisits,
     activityLog,
     viewedSections,
     trackedSections: TRACKED_SECTIONS,

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
-import { Activity, Download, Trash2, X } from 'lucide-react';
+import { Activity, Download, Globe, RefreshCw, Trash2, X } from 'lucide-react';
 import { formatDuration, formatTimestamp } from '../hooks/useVisitorAnalytics';
 import './InsightsDialog.css';
 
@@ -14,9 +14,18 @@ export default function InsightsDialog({ analytics, onClose, reducedMotion }) {
     totalSeconds,
     allTimeMaxScroll,
     visitHistory = [],
+    globalSyncEnabled,
+    loadingGlobal,
+    refreshGlobalVisits,
     activityLog = [],
     resetAnalytics,
   } = analytics;
+
+  useEffect(() => {
+    if (globalSyncEnabled && refreshGlobalVisits) {
+      refreshGlobalVisits();
+    }
+  }, [globalSyncEnabled, refreshGlobalVisits]);
 
   useEffect(() => {
     const prev = document.body.style.overflow;
@@ -93,10 +102,42 @@ export default function InsightsDialog({ analytics, onClose, reducedMotion }) {
         </div>
 
         <div className="insights-dialog__body">
+          <div className="insights-sync-banner">
+            <span className="insights-sync-banner__status">
+              <Globe size={14} />
+              {globalSyncEnabled ? (
+                <span>
+                  <strong>Global Cross-Device Sync Active</strong> — Showing visits recorded from
+                  all devices.
+                </span>
+              ) : (
+                <span>
+                  <strong>Local Browser Mode</strong> — Add <code>VITE_SUPABASE_URL</code> &amp;{' '}
+                  <code>VITE_SUPABASE_ANON_KEY</code> secrets to record all devices globally.
+                </span>
+              )}
+            </span>
+            {globalSyncEnabled && (
+              <button
+                type="button"
+                className="insights-dialog__btn"
+                onClick={refreshGlobalVisits}
+                disabled={loadingGlobal}
+              >
+                <RefreshCw size={13} />
+                <span>{loadingGlobal ? 'Syncing…' : 'Refresh'}</span>
+              </button>
+            )}
+          </div>
+
           <div className="insights-dialog__summary">
             <div className="insights-stat">
-              <div className="insights-stat__label">Total Visits</div>
-              <div className="insights-stat__value">{visits}</div>
+              <div className="insights-stat__label">
+                {globalSyncEnabled ? 'Global Visits' : 'Total Visits'}
+              </div>
+              <div className="insights-stat__value">
+                {globalSyncEnabled ? visitHistory.length : visits}
+              </div>
             </div>
             <div className="insights-stat">
               <div className="insights-stat__label">Session / Total Time</div>
