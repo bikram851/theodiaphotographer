@@ -1,13 +1,13 @@
 import { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Activity, ArrowUp, Clock, X } from 'lucide-react';
-import { formatDuration, useVisitorAnalytics } from '../hooks/useVisitorAnalytics';
+import { formatDuration } from '../hooks/useVisitorAnalytics';
 import './ScrollToTop.css';
 
 const RING_RADIUS = 25;
 const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
 
-export default function ScrollToTop({ reducedMotion }) {
+export default function ScrollToTop({ reducedMotion, analytics }) {
   const [openDetails, setOpenDetails] = useState(false);
   const {
     scrollPercent,
@@ -20,7 +20,7 @@ export default function ScrollToTop({ reducedMotion }) {
     trackedSections,
     deviceInfo,
     resetAnalytics,
-  } = useVisitorAnalytics();
+  } = analytics;
 
   const showArrow = scrollPercent > 6;
   const dashOffset = RING_CIRCUMFERENCE * (1 - scrollPercent / 100);

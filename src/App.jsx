@@ -1,6 +1,7 @@
 import { MotionConfig } from 'framer-motion';
 import { useReducedMotion } from './hooks/useReducedMotion';
 import { useLenis } from './hooks/useLenis';
+import { useVisitorAnalytics } from './hooks/useVisitorAnalytics';
 import Navbar from './components/Navbar';
 import Hero from './components/Hero';
 import PuriSection from './components/PuriSection';
@@ -15,6 +16,7 @@ import ScrollToTop from './components/ScrollToTop';
 export default function App() {
   const reducedMotion = useReducedMotion();
   useLenis(reducedMotion);
+  const analytics = useVisitorAnalytics();
 
   return (
     <MotionConfig reducedMotion="user">
@@ -29,8 +31,8 @@ export default function App() {
         <InstagramSection reducedMotion={reducedMotion} />
         <ContactSection reducedMotion={reducedMotion} />
       </main>
-      <Footer reducedMotion={reducedMotion} />
-      <ScrollToTop reducedMotion={reducedMotion} />
+      <Footer reducedMotion={reducedMotion} analytics={analytics} />
+      <ScrollToTop reducedMotion={reducedMotion} analytics={analytics} />
     </MotionConfig>
   );
 }

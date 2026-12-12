@@ -1,13 +1,28 @@
 import { motion } from 'framer-motion';
+import { Activity } from 'lucide-react';
+import { formatDuration } from '../hooks/useVisitorAnalytics';
 import './Footer.css';
 
-export default function Footer({ reducedMotion }) {
+export default function Footer({ reducedMotion, analytics }) {
+  const {
+    scrollPercent = 0,
+    maxScrollSession = 0,
+    sessionSeconds = 0,
+    visits = 1,
+    totalSeconds = 0,
+    allTimeMaxScroll = 0,
+    viewedSections = [],
+    trackedSections = [],
+    deviceInfo = '',
+    resetAnalytics,
+  } = analytics || {};
+
   return (
     <motion.footer
       className="footer"
       initial={reducedMotion ? false : { opacity: 0, y: 20 }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.15 }}
+      viewport={{ once: true, amount: 0.12 }}
       transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
     >
       <div className="editorial-container">
@@ -82,6 +97,69 @@ export default function Footer({ reducedMotion }) {
             </ul>
           </div>
         </div>
+
+        <section className="footer__insights" aria-label="Visitor Insights Summary">
+          <div className="footer__insights-head">
+            <span className="footer__insights-title">
+              <Activity size={14} />
+              <span>Live Visitor Insights</span>
+            </span>
+            <div className="footer__insights-meta">
+              <span>{deviceInfo}</span>
+              {resetAnalytics && (
+                <button
+                  type="button"
+                  className="footer__insights-reset"
+                  onClick={resetAnalytics}
+                >
+                  Reset Stats
+                </button>
+              )}
+            </div>
+          </div>
+
+          <div className="footer__insights-grid">
+            <div className="footer__insight-box">
+              <div className="footer__insight-label">Scroll Now / Session Max</div>
+              <div className="footer__insight-val footer__insight-val--fiery">
+                {scrollPercent}% · {maxScrollSession}%
+              </div>
+            </div>
+            <div className="footer__insight-box">
+              <div className="footer__insight-label">Current Visit Duration</div>
+              <div className="footer__insight-val">{formatDuration(sessionSeconds)}</div>
+            </div>
+            <div className="footer__insight-box">
+              <div className="footer__insight-label">Total Visits / Total Time</div>
+              <div className="footer__insight-val">
+                {visits} · {formatDuration(totalSeconds)}
+              </div>
+            </div>
+            <div className="footer__insight-box">
+              <div className="footer__insight-label">All-Time Best Scroll</div>
+              <div className="footer__insight-val footer__insight-val--fiery">
+                {allTimeMaxScroll}%
+              </div>
+            </div>
+          </div>
+
+          <div className="footer__insights-sections">
+            <span>
+              Sections Explored ({viewedSections.length}/{trackedSections.length}):
+            </span>
+            {trackedSections.map((sec) => {
+              const seen = viewedSections.includes(sec.id);
+              return (
+                <span
+                  key={sec.id}
+                  className={`footer__insight-chip ${seen ? 'footer__insight-chip--seen' : ''}`}
+                >
+                  {sec.label}
+                </span>
+              );
+            })}
+          </div>
+        </section>
 
         <div className="footer__bottom">
           <span>© {new Date().getFullYear()} The Odia Photographer. All rights reserved.</span>
